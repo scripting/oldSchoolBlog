@@ -1,4 +1,4 @@
-var myVersion = "0.8.16", myProductName = "oldSchool";     
+var myVersion = "0.8.17", myProductName = "oldSchool";     
 
 exports.init = init;
 exports.publishBlog = publishBlog;
@@ -1664,8 +1664,25 @@ function publishBlog (jstruct, options, callback) {
 					});
 				}
 			}
+		function isLegalRelpath (relpath) { //12/25/26 by DW -- the relpath comes from the user's outline, it has to stay inside the blog's pages folder
+			relpath = String (relpath);
+			if ((relpath.length === 0) || (relpath.length > 255)) {
+				return (false);
+				}
+			if ((relpath.indexOf ("..") !== -1) || (relpath.indexOf ("\\") !== -1) || (relpath.indexOf ("\0") !== -1)) {
+				return (false);
+				}
+			return (true);
+			}
 		function publish (item, callback) {
 			console.log ("publishStandalonePages/publish: item.title == " + item.title);
+			if ((item.relpath !== undefined) && !isLegalRelpath (item.relpath)) { //12/25/26 by DW
+				console.log ("publishStandalonePages: can't render the standalone page because its relpath isn't legal.");
+				if (callback !== undefined) {
+					callback ();
+					}
+				return;
+				}
 			if (item.relpath === undefined) {
 				console.log ("publishStandalonePages: can't render the standalone page because it doesn't have a relpath attribute.");
 				}
